@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prolt Energy | Meter Insights Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --red: #F70000;
+      --blue: #2E51FF;
+      --navy: #001356;
+      --ink: #0E2356;
+      --body: #526173;
+      --muted: #7D8EA6;
+      --line: #D8E4EE;
+      --line-strong: #BFD0DF;
+      --page: #F3F6F9;
+      --card: #FFFFFF;
+      --good: #17A35B;
+      --warn: #D99600;
+      --danger: #E32F2F;
+      --soft-good: #E9FBEF;
+      --soft-warn: #FFF7E1;
+      --soft-danger: #FFECEC;
+      --soft-blue: #EEF4FF;
+      --hanken: "Hanken Grotesk", system-ui, sans-serif;
+      --mono: "Inconsolata", ui-monospace, Consolas, monospace;
+      --shadow: 0 10px 28px rgba(0, 19, 86, .08);
+      --ease: cubic-bezier(.19, 1, .22, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--hanken);
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 10px 12px 28px;
+    }
+
+    .topbar {
+      height: 38px;
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 18px;
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 10px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 45%, 0 100%, 25% 52%);
+      background: var(--red);
+    }
+
+    .brand-mark::after {
+      transform: translateX(6px) scaleX(.72);
+      background: var(--blue);
+      opacity: .9;
+    }
+
+    .breadcrumb {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .update {
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .action-blue {
+      min-height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 284px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .main {
+      display: grid;
+      gap: 12px;
+    }
+
+    .right-rail {
+      display: grid;
+      gap: 12px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0, 19, 86, .04);
+    }
+
+    .card-pad {
+      padding: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      min-height: 92px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: visible;
+    }
+
+    .kpi-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--body);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 8px;
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .kpi-value small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kpi-band {
+      height: 18px;
+      margin: 9px -12px -12px;
+      border-radius: 0 0 8px 8px;
+      background: #DDF8D8;
+      color: #177239;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .kpi-band.warn {
+      background: var(--soft-warn);
+      color: #9A6400;
+    }
+
+    .kpi-band.danger {
+      background: var(--soft-danger);
+      color: #B61E1E;
+    }
+
+    .info {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      color: var(--blue);
+      background: #fff;
+      font-size: 10px;
+      cursor: help;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .info::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: -4px;
+      top: 24px;
+      z-index: 20;
+      width: 238px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--body);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity .18s var(--ease), transform .18s var(--ease);
+    }
+
+    .info:hover::after,
+    .info:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-summary {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .mini-summary h4 {
+      margin: 0 0 8px;
+      color: var(--body);
+      font-size: 12px;
+    }
+
+    .phase-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--body);
+    }
+
+    .phase-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .phase-dot.red {
+      background: var(--red);
+    }
+
+    .phase-dot.orange {
+      background: var(--warn);
+    }
+
+    .section-card {
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .section-caption {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+
+    .segmented button {
+      border: 0;
+      min-height: 28px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--body);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .chart {
+      position: relative;
+      height: 305px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background:
+        linear-gradient(#EEF3F8 1px, transparent 1px),
+        linear-gradient(90deg, #EEF3F8 1px, transparent 1px),
+        #fff;
+      background-size: 48px 48px;
+      overflow: hidden;
+    }
+
+    .chart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .callout {
+      position: absolute;
+      z-index: 6;
+      max-width: 230px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: var(--shadow);
+      color: var(--body);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .callout.warning {
+      border-color: #F2C4C4;
+      background: #FFF7F7;
+    }
+
+    .callout.fact {
+      border-color: #BFD0FF;
+      background: #F5F8FF;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .legend-dot.blue {
+      background: var(--blue);
+    }
+
+    .legend-dot.orange {
+      background: var(--warn);
+    }
+
+    .power-quality {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .quality-card {
+      position: relative;
+      min-height: 150px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .gauge {
+      width: 94px;
+      height: 94px;
+      margin: 8px auto 6px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--blue) var(--g), #ECF1F7 0);
+      position: relative;
+    }
+
+    .gauge::after {
+      content: "";
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+    }
+
+    .gauge strong {
+      position: relative;
+      z-index: 1;
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 20px;
+    }
+
+    .quality-label {
+      color: var(--body);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .risk-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--soft-good);
+      color: #087838;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .risk-tag.warn {
+      background: var(--soft-warn);
+      color: #946100;
+    }
+
+    .risk-tag.danger {
+      background: var(--soft-danger);
+      color: #B61E1E;
+    }
+
+    .tod-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .bar-chart {
+      height: 220px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .bar {
+      height: 100%;
+      display: grid;
+      align-content: end;
+      gap: 8px;
+      text-align: center;
+      color: var(--body);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .bar span:first-child {
+      height: var(--h);
+      background: linear-gradient(180deg, #5F7CFF, #3961FF);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .small-chart {
+      height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 185, 75, .18) 0 8px, transparent 8px 18px),
+        linear-gradient(180deg, #fff, #F8FBFF);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .small-chart::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 50px;
+      height: 90px;
+      background: rgba(46, 81, 255, .22);
+      clip-path: polygon(0 80%, 10% 54%, 20% 70%, 30% 42%, 43% 60%, 54% 35%, 66% 64%, 78% 48%, 88% 70%, 100% 58%, 100% 100%, 0 100%);
+    }
+
+    .chart-hover {
+      position: absolute;
+      right: 24px;
+      top: 46px;
+      width: 150px;
+      padding: 9px;
+      border-radius: 6px;
+      background: #081629;
+      color: #B7F7C8;
+      font-family: var(--mono);
+      font-size: 11px;
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 800;
+      background: #F8FAFC;
+    }
+
+    td {
+      color: var(--body);
+    }
+
+    .meaning {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .spark-panel {
+      height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        repeating-linear-gradient(90deg, rgba(26, 191, 108, .28) 0 4px, rgba(255, 183, 51, .34) 4px 8px, transparent 8px 14px),
+        #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spark-panel::after {
+      content: "";
+      position: absolute;
+      inset: 18px 16px;
+      background: linear-gradient(90deg, transparent, rgba(247,0,0,.16), transparent);
+      clip-path: polygon(0 40%, 4% 80%, 8% 20%, 12% 82%, 16% 42%, 20% 76%, 24% 18%, 28% 90%, 32% 24%, 36% 70%, 40% 25%, 44% 90%, 48% 35%, 52% 75%, 56% 26%, 60% 78%, 64% 22%, 68% 82%, 72% 36%, 76% 76%, 80% 16%, 84% 88%, 88% 30%, 92% 72%, 96% 22%, 100% 78%, 100% 100%, 0 100%);
+    }
+
+    .alert-card {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .alert-card.critical {
+      border-color: #F1C7C7;
+      background: #FFF3F3;
+    }
+
+    .alert-card.warning {
+      border-color: #F4D89D;
+      background: #FFF9EA;
+    }
+
+    .alert-card h3,
+    .details h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .alert-card p {
+      margin: 6px 0 0;
+      color: var(--body);
+      font-size: 12px;
+      line-height: 1.36;
+    }
+
+    .alert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--danger);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .badge.warn {
+      color: #9A6400;
+    }
+
+    .insight-card {
+      padding: 12px;
+      border: 1px solid #BDD0FF;
+      border-radius: 8px;
+      background: #F5F8FF;
+    }
+
+    .insight-card h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .insight-card p,
+    .insight-card li {
+      color: var(--body);
+      font-size: 12px;
+      line-height: 1.36;
+    }
+
+    .insight-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .details {
+      padding: 12px;
+    }
+
+    .meter-photo {
+      height: 120px;
+      margin: 10px 0;
+      border-radius: 7px;
+      background:
+        linear-gradient(rgba(0, 19, 86, .08), rgba(0, 19, 86, .08)),
+        url("https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=600&q=70") center/cover;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .detail-row span:first-child {
+      color: var(--muted);
+    }
+
+    .detail-row span:last-child {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .reusable-copy {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: #FBFDFF;
+    }
+
+    .reusable-copy h3 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .copy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .copy-chip {
+      padding: 9px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--body);
+      font-size: 12px;
+      line-height: 1.34;
+    }
+
+    .copy-chip strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 1160px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .right-rail {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .breadcrumb,
+      .update {
+        display: none;
+      }
+
+      .kpi-grid,
+      .summary-grid,
+      .power-quality,
+      .tod-grid,
+      .right-rail,
+      .copy-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        padding: 8px;
+      }
+
+      .kpi-value {
+        font-size: 22px;
+      }
+
+      .chart {
+        height: 250px;
+      }
+
+      .callout {
+        position: static;
+        max-width: none;
+        margin: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span>Prolt</div>
+      <div class="breadcrumb">Meter MIS / Live Meter / 33 kV / Feeder PM-01</div>
+      <div class="update">Updated 04 Jun 2026, 17:20 IST</div>
+      <button class="action-blue">Self activation</button>
+    </header>
+
+    <main class="layout">
+      <section class="main">
+        <div class="kpi-grid">
+          <article class="kpi">
+            <div class="kpi-title">V<sub>RY</sub> Avg <button class="info" data-tip="Average line voltage between R and Y phases. Sudden drops or spikes can indicate supply quality issues.">i</button></div>
+            <div class="kpi-value">145.2 <small>kV</small></div>
+            <div class="kpi-band">Normal range</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">V<sub>YB</sub> Avg <button class="info" data-tip="Average line voltage between Y and B phases. Compare with other phase voltages to spot imbalance.">i</button></div>
+            <div class="kpi-value">152.4 <small>kV</small></div>
+            <div class="kpi-band danger">Higher than usual</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">V<sub>BR</sub> Avg <button class="info" data-tip="Average line voltage between B and R phases. Large variation between line voltages can affect connected equipment.">i</button></div>
+            <div class="kpi-value">48.6 <small>kV</small></div>
+            <div class="kpi-band">Normal range</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Power factor <button class="info" data-tip="Power factor shows how efficiently supplied power is being used. Closer to 1.00 is better; low values may increase avoidable charges or losses.">i</button></div>
+            <div class="kpi-value">0.95</div>
+            <div class="kpi-band">Healthy</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Frequency <button class="info" data-tip="Frequency should stay close to the grid standard. Abnormal frequency can indicate supply disturbance or sensitive equipment risk.">i</button></div>
+            <div class="kpi-value">50.02 <small>Hz</small></div>
+            <div class="kpi-band">Stable</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Peak demand <button class="info" data-tip="Highest demand seen in this period. This matters because it can affect demand charges and contract demand planning.">i</button></div>
+            <div class="kpi-value">182 <small>kW</small></div>
+            <div class="kpi-band warn">Watch demand</div>
+          </article>
+        </div>
+
+        <div class="summary-grid">
+          <div class="mini-summary">
+            <h4>Phase voltage</h4>
+            <div class="phase-row"><span class="phase-dot red"></span><span>Phase R</span><strong>219.4</strong></div>
+            <div class="phase-row"><span class="phase-dot orange"></span><span>Phase Y</span><strong>210.0</strong></div>
+            <div class="phase-row"><span class="phase-dot"></span><span>Phase B</span><strong>203.8</strong></div>
+          </div>
+          <div class="mini-summary">
+            <h4>Phase current</h4>
+            <div class="phase-row"><span class="phase-dot red"></span><span>Phase R</span><strong>307.5</strong></div>
+            <div class="phase-row"><span class="phase-dot orange"></span><span>Phase Y</span><strong>312.4</strong></div>
+            <div class="phase-row"><span class="phase-dot"></span><span>Phase B</span><strong>290.4</strong></div>
+          </div>
+          <div class="mini-summary">
+            <h4>Power factor</h4>
+            <div class="phase-row"><span class="phase-dot red"></span><span>Phase R</span><strong>0.94</strong></div>
+            <div class="phase-row"><span class="phase-dot orange"></span><span>Phase Y</span><strong>0.96</strong></div>
+            <div class="phase-row"><span class="phase-dot"></span><span>Phase B</span><strong>0.95</strong></div>
+          </div>
+        </div>
+
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Power Consumption Trend <button class="info" data-tip="This chart helps identify when usage rises, falls, or shifts into cost-sensitive periods. Use it to catch avoidable peaks before they repeat.">i</button></h2>
+              <p class="section-caption">Added insight layer explains the meaning of visible spikes and drops without changing the chart layout.</p>
+            </div>
+            <div class="segmented"><button>Today</button><button class="active">Month</button><button>Year</button></div>
+          </div>
+          <div class="chart">
+            <svg viewBox="0 0 900 300" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 96 C40 86 52 108 88 94 C126 82 138 104 180 96 C222 91 246 86 282 95 C324 107 348 90 390 96 C430 102 470 96 505 105 C545 118 575 154 610 185 C645 214 685 168 724 154 C764 136 790 205 826 222 C858 238 880 226 900 230" fill="none" stroke="#F7A928" stroke-width="3"/>
+              <path d="M0 185 C64 188 120 184 180 186 C242 187 302 183 360 187 C420 190 486 184 540 188 C590 193 620 204 650 208 C690 214 728 202 770 196 C815 190 858 182 900 186" fill="none" stroke="#2E51FF" stroke-width="3"/>
+              <path d="M0 190 C100 192 210 191 300 193 C390 196 500 190 580 193 C630 198 660 128 695 120 C735 116 764 174 792 205 C820 238 860 250 900 245" fill="none" stroke="#F70000" stroke-width="3"/>
+              <path d="M650 300 C670 218 692 206 722 190 C758 166 784 158 810 174 C842 194 864 236 900 240 L900 300 Z" fill="#2E51FF" opacity=".18"/>
+            </svg>
+            <div class="callout warning" style="right: 28px; top: 52px;"><strong>Warning</strong>Demand spiked during the high-cost band. Check if this load can be shifted or staggered.</div>
+            <div class="callout fact" style="left: 34px; bottom: 28px;"><strong>Did you know?</strong>Repeating peaks matter more than one-off spikes. Recurring patterns create real monthly impact.</div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot"></i>Power R</span>
+            <span><i class="legend-dot blue"></i>Power Y</span>
+            <span><i class="legend-dot orange"></i>Power B</span>
+          </div>
+        </section>
+
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-gauge-high"></i> Power Quality <button class="info" data-tip="Power quality indicators explain whether supply and load conditions are stable enough for reliable operations.">i</button></h2>
+              <p class="section-caption">Each gauge now includes a status tag to tell customers what the value implies.</p>
+            </div>
+          </div>
+          <div class="power-quality">
+            <article class="quality-card">
+              <button class="info" data-tip="Voltage unbalance measures difference between phases. Low values are good; high values may stress equipment.">i</button>
+              <div class="gauge" style="--g: 8%;"><strong>0.8%</strong></div>
+              <div class="quality-label">Voltage unbalance</div>
+              <span class="risk-tag">Good</span>
+            </article>
+            <article class="quality-card">
+              <button class="info" data-tip="Current unbalance shows whether one phase is carrying more load. Repeated imbalance can increase heating and reduce equipment life.">i</button>
+              <div class="gauge" style="--g: 24%;"><strong>2.4%</strong></div>
+              <div class="quality-label">Current unbalance</div>
+              <span class="risk-tag warn">Review</span>
+            </article>
+            <article class="quality-card">
+              <button class="info" data-tip="Stability score summarizes phase behavior. If this falls, check load distribution and supply consistency.">i</button>
+              <div class="gauge" style="--g: 92%;"><strong>91.7%</strong></div>
+              <div class="quality-label">Phase stability</div>
+              <span class="risk-tag">Stable</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-layer-group"></i> ToD Consumption <button class="info" data-tip="ToD shows consumption across tariff bands. This tells customers which hours are driving cost, not just how much power was used.">i</button></h2>
+              <p class="section-caption">Customers can now see which ToD band deserves attention first.</p>
+            </div>
+            <div class="segmented"><button>kVAh</button><button class="active">Cost exposure</button></div>
+          </div>
+          <div class="tod-grid">
+            <div>
+              <div class="bar-chart">
+                <div class="bar" style="--h: 62%;"><span></span><span>ToD 1</span></div>
+                <div class="bar" style="--h: 90%;"><span></span><span>ToD 2</span></div>
+                <div class="bar" style="--h: 49%;"><span></span><span>ToD 3</span></div>
+                <div class="bar" style="--h: 36%;"><span></span><span>ToD 4</span></div>
+              </div>
+            </div>
+            <div class="small-chart">
+              <div class="chart-hover">Peak band<br>Units: 2,145 kVAh<br>Meaning: High-cost usage</div>
+            </div>
+            <div class="insight-card">
+              <h3>Insight</h3>
+              <p>ToD-3 is not the largest bar, but it may still be the first band to optimize because the tariff impact is higher.</p>
+              <ul>
+                <li>Review heavy machinery schedules.</li>
+                <li>Identify shiftable loads.</li>
+                <li>Compare weekday and weekend usage.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-table"></i> Meter Profile Data <button class="info" data-tip="Raw meter rows can be difficult for new customers. The Meaning column converts values into plain-language interpretation.">i</button></h2>
+              <p class="section-caption">No layout change: one extra insight column explains what the customer should infer.</p>
+            </div>
+            <button class="action-blue">Download CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Feeder</th>
+                  <th>Type</th>
+                  <th>Current R</th>
+                  <th>Voltage RY</th>
+                  <th>PF</th>
+                  <th>kVAh</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>09:30</td><td>PM_01</td><td>Interval</td><td>214 A</td><td>219.4</td><td>0.95</td><td>152.4</td><td class="meaning">Efficient power use; continue monitoring.</td></tr>
+                <tr><td>11:00</td><td>PM_01</td><td>Interval</td><td>238 A</td><td>221.0</td><td>0.94</td><td>182.0</td><td class="meaning">Load increased; compare with production schedule.</td></tr>
+                <tr><td>17:30</td><td>PM_01</td><td>Peak</td><td>307 A</td><td>223.5</td><td>0.91</td><td>214.5</td><td class="meaning">Cost-sensitive hour; review shiftable operations.</td></tr>
+                <tr><td>23:30</td><td>PM_01</td><td>Off peak</td><td>144 A</td><td>218.8</td><td>0.96</td><td>91.2</td><td class="meaning">Lower cost period; good candidate for flexible loads.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-wave-square"></i> Time Series Graph</h2>
+              <p class="section-caption">Use this to detect recurring spikes, sudden dips, or unstable bands.</p>
+            </div>
+            <button class="action-blue">Download graph</button>
+          </div>
+          <div class="spark-panel">
+            <div class="callout fact" style="right: 18px; top: 18px;"><strong>Customer tip</strong>Use this view when maintenance asks, “when did the issue start?”</div>
+          </div>
+          <div class="reusable-copy">
+            <h3>Reusable KPI insight copy for implementation</h3>
+            <div class="copy-grid">
+              <div class="copy-chip"><strong>What this means</strong>This value shows how your site behaved during the selected time period.</div>
+              <div class="copy-chip"><strong>Why it matters</strong>This can influence cost, reliability, equipment health, or demand planning.</div>
+              <div class="copy-chip"><strong>Watch out when</strong>The value stays high, drops suddenly, or differs sharply from normal days.</div>
+              <div class="copy-chip"><strong>Recommended next step</strong>Compare with production schedule, ToD band, and previous similar days.</div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-rail">
+        <section class="alert-card critical">
+          <div class="alert-top">
+            <h3>High Alert</h3>
+            <span class="badge">Critical</span>
+          </div>
+          <p><strong>Magnetic interference</strong> may affect reading accuracy. Check meter location and nearby equipment.</p>
+        </section>
+        <section class="alert-card warning">
+          <div class="alert-top">
+            <h3>High Alert</h3>
+            <span class="badge warn">Warning</span>
+          </div>
+          <p><strong>High voltage</strong> trend detected. If repeated, inspect supply quality and connected load.</p>
+        </section>
+        <section class="insight-card">
+          <h3>Did you know?</h3>
+          <p>A dashboard becomes more valuable when every KPI teaches the customer what action to take next. This reduces support calls and builds trust in the data.</p>
+        </section>
+        <section class="card details">
+          <h3>Meter Details</h3>
+          <div class="meter-photo"></div>
+          <div class="detail-row"><span>Meter No.</span><span>PM_01_NC_DEMO</span></div>
+          <div class="detail-row"><span>Location</span><span>Industrial Feeder</span></div>
+          <div class="detail-row"><span>Consumer</span><span>Prolt Demo Site</span></div>
+          <div class="detail-row"><span>Status</span><span>Online</span></div>
+          <div class="detail-row"><span>Reading</span><span>Live interval</span></div>
+        </section>
+        <section class="insight-card">
+          <h3>Insight rules to add across KPIs</h3>
+          <ul>
+            <li>Show definition on info icon.</li>
+            <li>Show status: Good, Review, Warning.</li>
+            <li>Show impact: cost, reliability, equipment, billing.</li>
+            <li>Show one recommended action.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

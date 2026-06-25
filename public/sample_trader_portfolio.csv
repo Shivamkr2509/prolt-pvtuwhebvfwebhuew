@@ -1,0 +1,6 @@
+consumer_id,consumer_name,state,discom,consumer_category,voltage_level_kv,sanctioned_load_mw,bill_month,total_bill_amount,tod1_kwh,tod2_kwh,tod3_kwh,tod4_kwh,oa_bill_uploaded,oa_bill_path,discom_bill_path
+C001,ABC Industries Pvt Ltd,Uttar Pradesh,DVVNL,Industrial,33,5.5,2024-10,450000,25000,18000,22000,15000,TRUE,oa_c001_oct24.csv,discom_c001_oct24.pdf
+C001,ABC Industries Pvt Ltd,Uttar Pradesh,DVVNL,Industrial,33,5.5,2024-11,485000,27000,19500,23500,16000,TRUE,oa_c001_nov24.csv,discom_c001_nov24.pdf
+C002,XYZ Manufacturing Ltd,Uttar Pradesh,MVVNL,Commercial,11,2.0,2024-10,180000,12000,8000,10000,7000,FALSE,,discom_c002_oct24.pdf
+C002,XYZ Manufacturing Ltd,Uttar Pradesh,MVVNL,Commercial,11,2.0,2024-11,195000,13000,8500,11000,7500,FALSE,,discom_c002_nov24.pdf
+C003,Delta Enterprises,Uttar Pradesh,PVVNL,Industrial,33,8.0,2024-10,720000,42000,30000,36000,24000,TRUE,oa_c003_oct24.csv,discom_c003_oct24.pdf

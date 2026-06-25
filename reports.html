@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prolt Energy | Opportunity Captured Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inconsolata:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --red: #F70000;
+      --blue: #2E51FF;
+      --navy: #001356;
+      --ink: #0E2356;
+      --body: #526173;
+      --muted: #7D8EA6;
+      --line: #D8E4EE;
+      --line-strong: #BFD0DF;
+      --page: #F3F6F9;
+      --card: #FFFFFF;
+      --good: #17A35B;
+      --warn: #D99600;
+      --danger: #E32F2F;
+      --soft-good: #E9FBEF;
+      --soft-warn: #FFF7E1;
+      --soft-danger: #FFECEC;
+      --soft-blue: #EEF4FF;
+      --hanken: "Hanken Grotesk", system-ui, sans-serif;
+      --mono: "Inconsolata", ui-monospace, Consolas, monospace;
+      --shadow: 0 10px 28px rgba(0, 19, 86, .08);
+      --ease: cubic-bezier(.19, 1, .22, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--hanken);
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 10px 12px 28px;
+    }
+
+    .topbar {
+      height: 38px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 0 8px 10px 8px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 10px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 45%, 0 100%, 25% 52%);
+      background: var(--red);
+    }
+
+    .brand-mark::after {
+      transform: translateX(6px) scaleX(.72);
+      background: var(--blue);
+      opacity: .9;
+    }
+
+    .breadcrumb {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: flex;
+      gap: 8px;
+    }
+    
+    .breadcrumb a {
+      color: var(--blue);
+    }
+
+    .action-blue {
+      min-height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-outline {
+      min-height: 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--navy);
+      padding: 0 12px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .main {
+      display: grid;
+      gap: 16px;
+    }
+
+    .right-rail {
+      display: grid;
+      gap: 16px;
+      position: sticky;
+      top: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0, 19, 86, .04);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      min-height: 92px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--body);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 8px;
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+      flex: 1;
+    }
+
+    .kpi-value small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kpi-band {
+      height: 22px;
+      margin: 12px -12px -12px;
+      border-radius: 0 0 8px 8px;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .kpi-band.good {
+      background: var(--soft-good);
+      color: #177239;
+    }
+
+    .kpi-band.warn {
+      background: var(--soft-warn);
+      color: #9A6400;
+    }
+
+    .kpi-band.danger {
+      background: var(--soft-danger);
+      color: #B61E1E;
+    }
+
+    .info {
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      color: var(--blue);
+      background: #fff;
+      font-size: 10px;
+      cursor: help;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .info::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: -4px;
+      top: 22px;
+      z-index: 20;
+      width: 238px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--body);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity .18s var(--ease), transform .18s var(--ease);
+    }
+
+    .info:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-summary {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .mini-summary h4 {
+      margin: 0 0 10px;
+      color: var(--body);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phase-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--body);
+    }
+
+    .phase-row strong {
+      font-family: var(--mono);
+      color: var(--navy);
+    }
+
+    .section-card {
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-caption {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+
+    .segmented button {
+      border: 0;
+      min-height: 28px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--body);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .chart {
+      position: relative;
+      height: 240px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background:
+        linear-gradient(#EEF3F8 1px, transparent 1px),
+        linear-gradient(90deg, #EEF3F8 1px, transparent 1px),
+        #fff;
+      background-size: 48px 48px;
+      overflow: hidden;
+    }
+
+    .chart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .callout {
+      position: absolute;
+      z-index: 6;
+      max-width: 230px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: var(--shadow);
+      color: var(--body);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    .callout.fact {
+      border-color: #BFD0FF;
+      background: #F5F8FF;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      margin-right: 5px;
+      border-radius: 50%;
+    }
+
+    .risk-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft-good);
+      color: #087838;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .risk-tag.warn {
+      background: var(--soft-warn);
+      color: #946100;
+    }
+
+    .risk-tag.danger {
+      background: var(--soft-danger);
+      color: #B61E1E;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 800;
+      background: #F8FAFC;
+    }
+
+    td {
+      color: var(--body);
+    }
+
+    .meaning {
+      color: var(--navy);
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .alert-card, .insight-card {
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .alert-card h3, .insight-card h3, .details h3 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .alert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .insight-card p, .insight-card li {
+      color: var(--body);
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .insight-card ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .details {
+      padding: 16px;
+    }
+
+    .filter-group {
+      margin-top: 12px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .filter-group input, .filter-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-family: var(--hanken);
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      font-size: 13px;
+    }
+
+    .detail-row span:first-child {
+      color: var(--body);
+    }
+
+    .detail-row span:last-child {
+      color: var(--navy);
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 1160px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .right-rail {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"></span>Prolt</div>
+      <div class="breadcrumb">
+        <a href="#">Reports</a> / <span style="font-weight: 600; color: var(--navy);">Opportunity Captured Report</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="action-outline"><i class="fa-solid fa-file-csv"></i> CSV</button>
+        <button class="action-outline"><i class="fa-solid fa-file-excel"></i> Excel</button>
+        <button class="action-outline"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="main">
+        
+        <!-- Dashboard Summary Cards -->
+        <div class="kpi-grid">
+          <article class="kpi">
+            <div class="kpi-title">Opportunities Identified</div>
+            <div class="kpi-value">124</div>
+            <div class="kpi-band">Across all markets</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Fully Captured</div>
+            <div class="kpi-value">92</div>
+            <div class="kpi-band good">Excellent capture rate</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Partially Captured</div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-band warn">Review required</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Missed Opportunities</div>
+            <div class="kpi-value">14</div>
+            <div class="kpi-band danger">Action needed</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Total Savings Achieved</div>
+            <div class="kpi-value">₹12.85 <small>L</small></div>
+            <div class="kpi-band good">Actual financial benefit</div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-title">Potential Savings Missed</div>
+            <div class="kpi-value">₹1.92 <small>L</small></div>
+            <div class="kpi-band danger">Lost value</div>
+          </article>
+          <article class="kpi" style="grid-column: span 2;">
+            <div class="kpi-title">Capture Efficiency <button class="info" data-tip="Captured Savings ÷ Total Opportunity Savings × 100">i</button></div>
+            <div class="kpi-value">87.4%</div>
+            <div class="kpi-band">High performance vs conventional methods</div>
+          </article>
+        </div>
+
+        <!-- Opportunity Insights Section -->
+        <div class="summary-grid">
+          <div class="mini-summary">
+            <h4 style="color:var(--good);"><i class="fa-solid fa-trophy"></i> Best Opportunity Captured</h4>
+            <div class="phase-row"><span>Date</span><strong>02 Jun 2026</strong></div>
+            <div class="phase-row"><span>Time Block</span><strong>14:00 - 14:15</strong></div>
+            <div class="phase-row"><span>Savings</span><strong>₹3.10/kWh</strong></div>
+            <div class="phase-row"><span>Total Benefit</span><strong style="color:var(--good);">₹46,500</strong></div>
+          </div>
+          <div class="mini-summary">
+            <h4 style="color:var(--danger);"><i class="fa-solid fa-circle-exclamation"></i> Largest Missed Opportunity</h4>
+            <div class="phase-row"><span>Date</span><strong>05 Jun 2026</strong></div>
+            <div class="phase-row"><span>Time Block</span><strong>18:30 - 18:45</strong></div>
+            <div class="phase-row"><span>Potential Savings Lost</span><strong>₹2.80/kWh</strong></div>
+            <div class="phase-row"><span>Financial Impact</span><strong style="color:var(--danger);">-₹42,000</strong></div>
+          </div>
+          <div class="mini-summary">
+            <h4 style="color:var(--blue);"><i class="fa-solid fa-calendar-day"></i> Highest Savings Day</h4>
+            <div class="phase-row"><span>Date</span><strong>01 Jun 2026</strong></div>
+            <div class="phase-row"><span>Total Savings</span><strong>₹1.42 Lakhs</strong></div>
+            <div class="phase-row"><span>Opportunities Captured</span><strong>24 / 24</strong></div>
+          </div>
+          <div class="mini-summary">
+            <h4 style="color:var(--navy);"><i class="fa-solid fa-clock"></i> Most Effective TOD</h4>
+            <div class="phase-row"><span>TOD Band</span><strong>TOD 2 (Off-Peak)</strong></div>
+            <div class="phase-row"><span>Average Savings</span><strong>₹1.85/kWh</strong></div>
+            <div class="phase-row"><span>Capture Rate</span><strong>94%</strong></div>
+          </div>
+        </div>
+
+        <!-- Opportunity Trend Graph -->
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-chart-area"></i> Opportunity Trend Graph</h2>
+              <p class="section-caption">Visualize monthly savings, capture status, and market opportunity contribution.</p>
+            </div>
+            <div class="segmented">
+              <button class="active">Monthly Savings</button>
+              <button>Capture Trend</button>
+              <button>Market Opportunity</button>
+            </div>
+          </div>
+          <div class="chart">
+              <svg viewBox="0 0 900 240" preserveAspectRatio="none" aria-hidden="true">
+                 <path d="M0 180 C100 160 200 190 300 150 C400 110 500 140 600 90 C700 40 800 70 900 50 L900 240 L0 240 Z" fill="rgba(23, 163, 91, 0.15)" stroke="var(--good)" stroke-width="3"/>
+                 <path d="M0 210 C100 190 200 210 300 180 C400 150 500 180 600 140 C700 100 800 120 900 110" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5,5"/>
+              </svg>
+              <div class="callout fact" style="left: 34px; top: 28px;">
+                <strong>Captured vs Missed</strong>The gap between the solid and dashed lines shows the potential area for further optimization.
+              </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:var(--good);"></i>Captured Savings</span>
+            <span><i class="legend-dot" style="background:var(--danger);"></i>Missed Savings</span>
+          </div>
+        </section>
+
+        <!-- Main Report Table -->
+        <section class="card section-card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title"><i class="fa-solid fa-table"></i> Opportunity-Level Details</h2>
+              <p class="section-caption">Click on any opportunity row to drill down into detailed bid clearance and financial calculation.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Market</th>
+                  <th>Time Block</th>
+                  <th>TOD</th>
+                  <th>Demand Req</th>
+                  <th>MCP</th>
+                  <th>DISCOM</th>
+                  <th>Opp. Avail</th>
+                  <th>Bid Sub</th>
+                  <th>Cleared</th>
+                  <th>Status</th>
+                  <th>Savings</th>
+                  <th>Realized %</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#F5F8FF'" onmouseout="this.style.background='transparent'">
+                  <td>02 Jun 2026</td><td>DAM</td><td>14:00-14:15</td><td>TOD 2</td><td>5.0 MW</td><td>₹5.10</td><td>₹8.20</td><td>Yes</td><td>Yes</td><td>5.0 MW</td>
+                  <td><span class="risk-tag">Full</span></td><td class="meaning">₹3,875</td><td class="meaning" style="color:var(--good)">100%</td><td>Optimal</td>
+                </tr>
+                <tr style="cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#F5F8FF'" onmouseout="this.style.background='transparent'">
+                  <td>03 Jun 2026</td><td>RTM</td><td>18:30-18:45</td><td>TOD 1</td><td>4.0 MW</td><td>₹6.50</td><td>₹8.50</td><td>Yes</td><td>Yes</td><td>2.0 MW</td>
+                  <td><span class="risk-tag warn">Partial</span></td><td class="meaning">₹1,000</td><td class="meaning" style="color:var(--warn)">50%</td><td>Partial clearance</td>
+                </tr>
+                <tr style="cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#F5F8FF'" onmouseout="this.style.background='transparent'">
+                  <td>05 Jun 2026</td><td>GDAM</td><td>10:00-10:15</td><td>TOD 3</td><td>3.0 MW</td><td>₹4.80</td><td>₹7.90</td><td>Yes</td><td>No</td><td>0.0 MW</td>
+                  <td><span class="risk-tag danger">Missed</span></td><td class="meaning">₹0</td><td class="meaning" style="color:var(--danger)">0%</td><td>Bid not placed</td>
+                </tr>
+                <tr style="cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#F5F8FF'" onmouseout="this.style.background='transparent'">
+                  <td>06 Jun 2026</td><td>DAM</td><td>02:15-02:30</td><td>TOD 4</td><td>8.0 MW</td><td>₹3.20</td><td>₹5.50</td><td>Yes</td><td>Yes</td><td>8.0 MW</td>
+                  <td><span class="risk-tag">Full</span></td><td class="meaning">₹4,600</td><td class="meaning" style="color:var(--good)">100%</td><td>Optimal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="right-rail">
+        
+        <!-- Filters -->
+        <section class="card details">
+          <h3>Report Filters</h3>
+          
+          <div class="filter-group">
+            <label>Date Range</label>
+            <div class="filter-row">
+              <input type="date" value="2026-06-01">
+              <input type="date" value="2026-06-09">
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Month / Year</label>
+            <div class="filter-row">
+              <select><option>June</option><option>May</option></select>
+              <select><option>2026</option></select>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Opportunity Status</label>
+            <select>
+              <option>All</option>
+              <option>Captured</option>
+              <option>Partially Captured</option>
+              <option>Missed</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Market Type</label>
+            <select>
+              <option>All Markets</option>
+              <option>DAM</option>
+              <option>RTM</option>
+              <option>GDAM</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Savings Range</label>
+            <input type="text" placeholder="Optional (e.g. 1000 - 5000)">
+          </div>
+          
+          <button class="action-blue" style="width:100%; margin-top: 16px; justify-content: center;">Apply Filters</button>
+        </section>
+
+        <!-- Value Creation Transparency -->
+        <section class="insight-card" style="border-color: #B2D8C1; background: var(--soft-good);">
+          <h3 style="color: #087838;"><i class="fa-solid fa-handshake"></i> How We Created Value</h3>
+          <p>This report provides complete transparency. In the selected period, we identified <strong>124</strong> valid market opportunities where Market Price < DISCOM Tariff.</p>
+          <ul>
+            <li><strong>Acted On:</strong> 110 opportunities</li>
+            <li><strong>Savings Delivered:</strong> ₹12.85 Lakhs</li>
+            <li><strong>Missed Value:</strong> ₹1.92 Lakhs</li>
+            <li><strong>Procurement Effectiveness:</strong> 87.4%</li>
+          </ul>
+          <p style="margin-top:12px; font-weight:600; color: #177239;">Prolt ensures an automated audit trail of market opportunity utilization.</p>
+        </section>
+
+        <!-- Comparison against conventional -->
+        <section class="alert-card" style="border-color: #BDD0FF; background: var(--soft-blue);">
+          <div class="alert-top">
+            <h3 style="color: var(--blue);"><i class="fa-solid fa-scale-balanced"></i> Prolt vs Traditional</h3>
+            <span class="badge" style="color: var(--blue); border: 1px solid var(--blue);">Comparison</span>
+          </div>
+          <p style="margin-bottom: 12px; font-size: 12px; color: var(--body);">Why automated optimization delivers better outcomes than manual trading.</p>
+          
+          <div class="detail-row"><span>Opp. Identified</span><span style="color:var(--good);">+42%</span></div>
+          <div class="detail-row"><span>Capture Efficiency</span><span>87% vs 45%</span></div>
+          <div class="detail-row"><span>Response Time</span><span>&lt;1s vs 15m</span></div>
+          <div class="detail-row"><span>Bid Accuracy</span><span>98.5%</span></div>
+          <div class="detail-row" style="border:none;"><span>Additional Savings</span><span style="color:var(--good);">+₹4.5 Lakhs</span></div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
